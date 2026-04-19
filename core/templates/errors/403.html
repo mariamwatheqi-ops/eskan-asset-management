@@ -1,0 +1,12 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+{% block title %}Access Denied — Eskan Bank{% endblock %}
+{% block content %}
+<!-- I show a clean 403 error message -->
+<div class="text-center mt-5 py-5">
+  <div style="font-size:4rem; font-weight:900; color:#e2e6ed; letter-spacing:8px;">403</div>
+  <h4 style="font-family:'Merriweather',serif; margin:1rem 0 0.5rem;">Access Denied</h4>
+  <p style="color:#7a8799; font-size:0.875rem;">You do not have the required permissions to access this resource.</p>
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary mt-3">Return to Dashboard</a>
+</div>
+{% endblock %}

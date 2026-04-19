@@ -1,0 +1,102 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the page title dynamically -->
+{% block title %}{{ asset.asset_name }} — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title -->
+<h2 class="page-title">Asset Detail Record</h2>
+
+<div class="row justify-content-center">
+  <div class="col-md-9">
+    <div class="card">
+
+      <!-- I show the asset name and risk badge in the header -->
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{ asset.asset_name }}</span>
+        <!-- I show a colored risk badge -->
+        {% if asset.risk_level == "Critical" %}
+          <span class="badge bg-danger">Critical Risk</span>
+        {% elif asset.risk_level == "High" %}
+          <span class="badge bg-warning">High Risk</span>
+        {% elif asset.risk_level == "Medium" %}
+          <span class="badge bg-info">Medium Risk</span>
+        {% else %}
+          <span class="badge bg-success">Low Risk</span>
+        {% endif %}
+      </div>
+
+      <div class="card-body">
+        <!-- I display every asset field in a two-column table -->
+        <table class="table table-bordered" style="font-size:0.875rem;">
+          <tr>
+            <th style="width:30%; background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Asset ID</th>
+            <td style="font-family:monospace;">#{{ asset.id }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Asset Type</th>
+            <td>{{ asset.asset_type.name if asset.asset_type else "—" }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Assigned To</th>
+            <td>{{ asset.assigned_to or "Unassigned" }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Status</th>
+            <td>{{ asset.status }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Purchase Date</th>
+            <td>{{ asset.purchase_date or "—" }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Sensitivity</th>
+            <td>{{ asset.sensitivity }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Criticality</th>
+            <td>{{ asset.criticality }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Risk Score</th>
+            <td style="font-family:monospace; font-weight:700;">{{ asset.risk_score }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Compliance Tags</th>
+            <td>{{ asset.compliance_tags or "None" }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Description</th>
+            <td>{{ asset.description or "—" }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Registered</th>
+            <td style="font-family:monospace; font-size:0.82rem;">{{ asset.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Last Updated</th>
+            <td style="font-family:monospace; font-size:0.82rem;">{{ asset.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+          <!-- I show a shortened version of the integrity hash -->
+          <tr>
+            <th style="background:#f7f8fa; font-size:0.7rem; letter-spacing:0.8px; text-transform:uppercase; color:#7a8799;">Integrity Hash</th>
+            <td style="font-family:monospace; font-size:0.78rem; color:#7a8799;">{{ asset.integrity_hash[:32] }}...</td>
+          </tr>
+        </table>
+
+        <!-- I show the action buttons at the bottom -->
+        <div class="d-flex gap-2 mt-3">
+          <a href="{{ url_for('assets.list_assets') }}" class="btn btn-outline-secondary">Back to Register</a>
+          {% if current_user.is_admin() %}
+          <a href="{{ url_for('assets.edit_asset', asset_id=asset.id) }}" class="btn btn-primary">Edit Asset</a>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

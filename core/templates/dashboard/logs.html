@@ -1,0 +1,83 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the page title -->
+{% block title %}Audit Logs — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title -->
+<h2 class="page-title">Audit & Activity Logs</h2>
+
+<!-- Asset activity logs -->
+<div class="card mb-4">
+  <div class="card-header">Asset Activity Log</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Asset</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in asset_logs %}
+        <tr>
+          <td style="font-family:monospace; font-size:0.8rem; color:#7a8799;">
+            {{ log.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}
+          </td>
+          <td style="font-weight:600;">{{ log.user.username if log.user else "Unknown" }}</td>
+          <td><span class="badge bg-secondary">{{ log.action | upper }}</span></td>
+          <td>{{ log.asset.asset_name if log.asset else "Deleted" }}</td>
+          <td style="font-size:0.82rem; color:#7a8799;">{{ log.detail or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center py-4" style="color:#7a8799;">No asset logs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Login attempt logs -->
+<div class="card">
+  <div class="card-header">Login Attempt Log</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Username Attempted</th>
+          <th>Result</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in login_logs %}
+        <tr>
+          <td style="font-family:monospace; font-size:0.8rem; color:#7a8799;">
+            {{ log.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}
+          </td>
+          <td style="font-weight:600;">{{ log.username_attempted }}</td>
+          <!-- I color green for success and red for failure -->
+          <td>
+            {% if log.result == "success" %}
+              <span class="badge bg-success">Success</span>
+            {% else %}
+              <span class="badge bg-danger">Failure</span>
+            {% endif %}
+          </td>
+          <td style="font-family:monospace; font-size:0.82rem;">{{ log.ip_address }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center py-4" style="color:#7a8799;">No login logs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the page title -->
+{% block title %}Manage Users — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title -->
+<h2 class="page-title">User Account Management</h2>
+
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header">Create New System Account</div>
+      <div class="card-body">
+
+        <!-- I show a note that this is admin-only -->
+        <p style="font-size:0.8rem; color:#7a8799; margin-bottom:1.5rem;">
+          Admin access required. New accounts are granted access based on assigned role.
+        </p>
+
+        <!-- I open the register form -->
+        <form method="POST" action="{{ url_for('auth.register') }}">
+
+          <!-- I include the CSRF token -->
+          {{ form.hidden_tag() }}
+
+          <!-- Username field -->
+          <div class="mb-3">
+            {{ form.username.label(class="form-label") }}
+            {{ form.username(class="form-control") }}
+            {% for error in form.username.errors %}
+              <small class="text-danger d-block mt-1">{{ error }}</small>
+            {% endfor %}
+          </div>
+
+          <!-- Email field -->
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control") }}
+            {% for error in form.email.errors %}
+              <small class="text-danger d-block mt-1">{{ error }}</small>
+            {% endfor %}
+          </div>
+
+          <!-- I show password and confirm side by side -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.password.label(class="form-label") }}
+              {{ form.password(class="form-control") }}
+              {% for error in form.password.errors %}
+                <small class="text-danger d-block mt-1">{{ error }}</small>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.confirm_password.label(class="form-label") }}
+              {{ form.confirm_password(class="form-control") }}
+              {% for error in form.confirm_password.errors %}
+                <small class="text-danger d-block mt-1">{{ error }}</small>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Role selector -->
+          <div class="mb-4">
+            {{ form.role.label(class="form-label") }}
+            {{ form.role(class="form-select") }}
+          </div>
+
+          <!-- Submit button -->
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

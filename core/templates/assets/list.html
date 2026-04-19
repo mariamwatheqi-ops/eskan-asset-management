@@ -1,0 +1,114 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the page title -->
+{% block title %}Asset Register — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title and add asset button side by side -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title mb-0" style="border:none; padding:0;">IT Asset Register</h2>
+  <!-- I only show the register button to admins -->
+  {% if current_user.is_admin() %}
+  <a href="{{ url_for('assets.add_asset') }}" class="btn btn-primary">Register New Asset</a>
+  {% endif %}
+</div>
+
+<!-- I show the full asset table in a card -->
+<div class="card">
+  <div class="card-header">All Registered Assets</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Asset ID</th>
+          <th>Asset Name</th>
+          <th>Type</th>
+          <th>Assigned To</th>
+          <th>Status</th>
+          <th>Sensitivity</th>
+          <th>Risk Level</th>
+          <th>Risk Score</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- I loop through every asset and render a row -->
+        {% for asset in assets %}
+        <tr>
+          <!-- I show the asset ID in monospace -->
+          <td style="font-family:monospace; color:#7a8799; font-size:0.8rem;">#{{ asset.id }}</td>
+          <!-- I show the asset name in bold -->
+          <td style="font-weight:600;">{{ asset.asset_name }}</td>
+          <!-- I show the asset type name if it exists -->
+          <td>{{ asset.asset_type.name if asset.asset_type else "—" }}</td>
+          <!-- I show who the asset is assigned to -->
+          <td>{{ asset.assigned_to or "Unassigned" }}</td>
+          <!-- I color the status text based on its value -->
+          <td>
+            {% if asset.status == "Active" %}
+              <span style="color:#157347; font-weight:600;">Active</span>
+            {% elif asset.status == "Retired" %}
+              <span style="color:#7a8799;">Retired</span>
+            {% else %}
+              <span style="color:#c2720a;">{{ asset.status }}</span>
+            {% endif %}
+          </td>
+          <!-- I show the sensitivity level -->
+          <td>{{ asset.sensitivity }}</td>
+          <!-- I color the risk badge based on risk level -->
+          <td>
+            {% if asset.risk_level == "Critical" %}
+              <span class="badge bg-danger">Critical</span>
+            {% elif asset.risk_level == "High" %}
+              <span class="badge bg-warning">High</span>
+            {% elif asset.risk_level == "Medium" %}
+              <span class="badge bg-info">Medium</span>
+            {% else %}
+              <span class="badge bg-success">Low</span>
+            {% endif %}
+          </td>
+          <!-- I show the numeric risk score in monospace -->
+          <td style="font-family:monospace; font-size:0.82rem;">{{ asset.risk_score }}</td>
+          <!-- I show action buttons -->
+          <td>
+            <div class="d-flex gap-1">
+              <!-- View button visible to everyone -->
+              <a href="{{ url_for('assets.view_asset', asset_id=asset.id) }}"
+                 class="btn btn-outline-primary btn-sm">View</a>
+              <!-- Edit and Delete only for admins -->
+              {% if current_user.is_admin() %}
+              <a href="{{ url_for('assets.edit_asset', asset_id=asset.id) }}"
+                 class="btn btn-outline-secondary btn-sm">Edit</a>
+              <!-- I use a POST form for delete so it's secure -->
+              <form method="POST"
+                    action="{{ url_for('assets.delete_asset', asset_id=asset.id) }}"
+                    style="display:inline;">
+                {{ csrf_token() }}
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                  onclick="return confirm('Delete asset: {{ asset.asset_name }}?')">
+                  Delete
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <!-- I show this row if no assets exist yet -->
+        <tr>
+          <td colspan="9" class="text-center py-5" style="color:#7a8799;">
+            No assets registered.
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('assets.add_asset') }}">Register the first asset.</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

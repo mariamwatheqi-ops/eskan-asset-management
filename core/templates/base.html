@@ -1,0 +1,104 @@
+<!-- I extend nothing — this IS the base template every other page extends -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- I set the character encoding -->
+  <meta charset="UTF-8" />
+  <!-- I make the layout responsive on all screen sizes -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- I load Bootstrap 5 for layout and components -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- I load my custom Eskan Bank stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <!-- Each page sets its own title using this block -->
+  <title>{% block title %}Eskan Bank — IT Asset Management{% endblock %}</title>
+</head>
+<body>
+
+  <!-- I build the top navigation bar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+
+      <!-- I show the Eskan Bank logo mark and name -->
+<!-- I show the Eskan Bank logo mark and name -->
+<a class="navbar-brand d-flex align-items-center" href="{{ url_for('main.dashboard') }}">
+  <img src="{{ url_for('static', filename='img/eskan_logo.png') }}"
+       alt="Eskan Bank Logo"
+       style="height: 45px; width: auto; margin-right: 10px;">
+
+  <div class="nav-bank-name">
+    <span class="name-main">Eskan Bank</span>
+    <span class="name-sub">IT Asset Management</span>
+  </div>
+</a>
+
+      <!-- I only show navigation links when the user is logged in -->
+      {% if current_user.is_authenticated %}
+      <div class="navbar-nav ms-auto d-flex flex-row align-items-center">
+
+        <!-- I show the dashboard link -->
+        <a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+        <!-- I show the asset register link -->
+        <a class="nav-link" href="{{ url_for('assets.list_assets') }}">Asset Register</a>
+
+        <!-- I only show audit logs to auditors and admins -->
+        {% if current_user.is_auditor() %}
+        <a class="nav-link" href="{{ url_for('main.logs') }}">Audit Logs</a>
+        {% endif %}
+
+        <!-- I only show security alerts and user management to admins -->
+        {% if current_user.is_admin() %}
+        <a class="nav-link nav-alert-link" href="{{ url_for('main.alerts') }}">Security Alerts</a>
+        <a class="nav-link" href="{{ url_for('auth.register') }}">Manage Users</a>
+        {% endif %}
+
+        <!-- I show the current user's name and role -->
+        <span class="nav-user-info">
+          {{ current_user.username | upper }}&nbsp;&nbsp;|&nbsp;&nbsp;{{ current_user.role | upper }}
+        </span>
+
+        <!-- I show the sign out link -->
+        <a class="nav-signout" href="{{ url_for('auth.logout') }}">Sign Out</a>
+
+      </div>
+      {% endif %}
+
+    </div>
+  </nav>
+
+  <!-- I wrap all page content in this container -->
+  <div class="container mt-4">
+
+    <!-- I display any flash messages at the top of every page -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- Each page fills this block with its own content -->
+    {% block content %}{% endblock %}
+
+  </div>
+
+  <!-- I add the page footer with bank info -->
+  <footer class="page-footer">
+    <span>Eskan Bank Bahrain</span> &nbsp;&bull;&nbsp;
+    IT Asset Management System &nbsp;&bull;&nbsp;
+    ISO 27001 Certified &nbsp;&bull;&nbsp;
+    &copy; 2026 All Rights Reserved
+  </footer>
+
+  <!-- I load Bootstrap JavaScript for interactive components -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- I load Chart.js for dashboard charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Each page can add its own scripts here -->
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!-- I extend the base template so I get the navbar and footer -->
+{% extends "base.html" %}
+
+<!-- I set the browser tab title -->
+{% block title %}Dashboard — Eskan Bank IT Asset Management{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title with the gold left accent from CSS -->
+<h2 class="page-title">Asset Management Dashboard</h2>
+
+<!-- I show the four summary stat cards in a row -->
+<div class="row g-3 mb-4">
+
+  <!-- Total assets card -->
+  <div class="col-md-3">
+    <div class="stat-card total">
+      <div class="stat-label">Total Assets</div>
+      <div class="stat-value">{{ total_assets }}</div>
+    </div>
+  </div>
+
+  <!-- Critical risk assets card -->
+  <div class="col-md-3">
+    <div class="stat-card critical">
+      <div class="stat-label">Critical Risk</div>
+      <div class="stat-value">{{ critical_count }}</div>
+    </div>
+  </div>
+
+  <!-- High risk assets card -->
+  <div class="col-md-3">
+    <div class="stat-card high">
+      <div class="stat-label">High Risk</div>
+      <div class="stat-value">{{ high_count }}</div>
+    </div>
+  </div>
+
+  <!-- Open security alerts card -->
+  <div class="col-md-3">
+    <div class="stat-card alerts">
+      <div class="stat-label">Open Alerts</div>
+      <div class="stat-value">{{ open_alerts }}</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- I show the risk chart and recent activity side by side -->
+<div class="row g-3">
+
+  <!-- Risk level doughnut chart -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">Risk Level Distribution</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <!-- I put the Chart.js canvas here -->
+        <canvas id="riskChart" style="max-height: 260px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent activity log table -->
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-header">Recent Activity Log</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Asset</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- I loop through the 5 most recent log entries -->
+            {% for log in recent_logs %}
+            <tr>
+              <!-- I format the timestamp nicely -->
+              <td style="font-size:0.8rem; color:#7a8799; font-family:monospace;">
+                {{ log.timestamp.strftime("%Y-%m-%d %H:%M") }}
+              </td>
+              <!-- I show the username who did the action -->
+              <td style="font-weight:600;">{{ log.user.username if log.user else "—" }}</td>
+              <!-- I show the action type as a badge -->
+              <td><span class="badge bg-secondary">{{ log.action | upper }}</span></td>
+              <!-- I show the asset name -->
+              <td>{{ log.asset.asset_name if log.asset else "—" }}</td>
+            </tr>
+            {% else %}
+            <!-- I show this message if there are no logs yet -->
+            <tr>
+              <td colspan="4" class="text-center py-4" style="color:#7a8799;">
+                No activity recorded yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // I get the canvas element for my chart
+  const ctx = document.getElementById('riskChart').getContext('2d');
+
+  // I create a doughnut chart with the risk level breakdown
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      // I label each segment
+      labels: ['Critical', 'High', 'Medium', 'Low'],
+      datasets: [{
+        // I pass the counts from the Flask route into the chart
+        data: [{{ critical_count }}, {{ high_count }}, {{ medium_count }}, {{ low_count }}],
+        // I use the Eskan brand colors for each segment
+        backgroundColor: ['#8b1a1a', '#c2720a', '#1d6fa4', '#157347'],
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      // I make it a donut shape by setting cutout
+      cutout: '68%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { family: 'Lato', size: 11 },
+            padding: 16,
+            usePointStyle: true
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the title dynamically — Add or Edit -->
+{% block title %}{{ title }} — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title -->
+<h2 class="page-title">{{ title }}</h2>
+
+<div class="row justify-content-center">
+  <div class="col-md-9">
+    <div class="card">
+      <div class="card-header">Asset Details</div>
+      <div class="card-body">
+
+        <!-- I open the asset form -->
+        <form method="POST">
+
+          <!-- I include the CSRF token -->
+          {{ form.hidden_tag() }}
+
+          <!-- Asset name -->
+          <div class="mb-3">
+            {{ form.asset_name.label(class="form-label") }}
+            {{ form.asset_name(class="form-control") }}
+            {% for error in form.asset_name.errors %}
+              <small class="text-danger d-block mt-1">{{ error }}</small>
+            {% endfor %}
+          </div>
+
+          <!-- Asset type and assigned to side by side -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.asset_type_id.label(class="form-label") }}
+              {{ form.asset_type_id(class="form-select") }}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.assigned_to.label(class="form-label") }}
+              {{ form.assigned_to(class="form-control") }}
+            </div>
+          </div>
+
+          <!-- Status and purchase date side by side -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.status.label(class="form-label") }}
+              {{ form.status(class="form-select") }}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.purchase_date.label(class="form-label") }}
+              {{ form.purchase_date(class="form-control") }}
+            </div>
+          </div>
+
+          <!-- Sensitivity and criticality side by side -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.sensitivity.label(class="form-label") }}
+              {{ form.sensitivity(class="form-select") }}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.criticality.label(class="form-label") }}
+              {{ form.criticality(class="form-select") }}
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-3">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control", rows=3) }}
+          </div>
+
+          <!-- Compliance tags -->
+          <div class="mb-4">
+            {{ form.compliance_tags.label(class="form-label") }}
+            {{ form.compliance_tags(class="form-control", placeholder="e.g. ISO27001, CBB, GDPR") }}
+          </div>
+
+          <!-- Submit and cancel buttons -->
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('assets.list_assets') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

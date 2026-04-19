@@ -1,0 +1,65 @@
+<!-- I extend the base template -->
+{% extends "base.html" %}
+
+<!-- I set the page title -->
+{% block title %}Security Alerts — Eskan Bank{% endblock %}
+
+{% block content %}
+
+<!-- I show the page title -->
+<h2 class="page-title">Security Alerts</h2>
+
+<div class="card">
+  <div class="card-header">Flagged Security Events</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Alert Type</th>
+          <th>Actor</th>
+          <th>Description</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td style="font-family:monospace; font-size:0.8rem; color:#7a8799;">
+            {{ alert.triggered_at.strftime("%Y-%m-%d %H:%M:%S") }}
+          </td>
+          <!-- I color each alert type badge differently -->
+          <td>
+            {% if alert.alert_type == "brute_force" %}
+              <span class="badge bg-danger">Brute Force</span>
+            {% elif alert.alert_type == "rapid_updates" %}
+              <span class="badge bg-warning">Rapid Updates</span>
+            {% elif alert.alert_type == "integrity_violation" %}
+              <span class="badge bg-dark">Integrity Violation</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ alert.alert_type }}</span>
+            {% endif %}
+          </td>
+          <td style="font-weight:600;">{{ alert.actor }}</td>
+          <td style="font-size:0.82rem;">{{ alert.description }}</td>
+          <td>
+            {% if alert.status == "open" %}
+              <span class="badge bg-danger">Open</span>
+            {% else %}
+              <span class="badge bg-success">{{ alert.status | title }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center py-4" style="color:#7a8799;">
+            No security alerts recorded.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
